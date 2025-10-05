@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GO FAST TULUÁ</title>
+<style>
+  body { background-color: #000; color: #fff; font-family: Arial, sans-serif; margin:0; padding:0; text-align:center; }
+  header { background-color:#FFD700; color:#000; padding:20px; font-size:32px; font-weight:bold; }
+  button { background-color:#FFD700; color:#000; border:none; margin:6px; padding:10px 20px; border-radius:10px; cursor:pointer; font-weight:bold; font-size:16px; }
+  button:hover { background-color:#fff; }
+  select,input { margin:6px; padding:10px; border-radius:6px; border:none; width:80%; max-width:300px; font-size:16px; }
+  .panel { padding:20px; }
+  #cliDestinos { margin-top:10px; }
+  @media(max-width:600px){ select,input,button{width:90%;} }
+</style>
+</head>
+<body>
+
+<header>🚀 GO FAST TULUÁ</header>
+
+<div id="servicio" class="panel">
+  <h2>Área Servicio</h2>
+  <input id="cliNombre" placeholder="Nombre completo"><br>
+  <input id="cliTelefono" placeholder="Teléfono" type="number"><br>
+  
+  <select id="cliOrigen">
+    <option value="">Seleccione barrio origen</option>
+    <option>Villa Colombia</option>
+    <option>El Palmar</option>
+    <option>Internacional</option>
+    <option>San Luis</option>
+    <option>Capri</option>
+    <option>Alcazares</option>
+    <option>Centenario</option>
+    <option>Primera</option>
+  </select><br>
+  
+  <input id="cliCantidad" type="number" placeholder="Cantidad de servicios" min="1"><br>
+  <div id="cliDestinos"></div>
+  <button onclick="generarDestinos()">Generar destinos</button><br>
+  <button onclick="calcularTotal()">Consultar Precio</button><br>
+  <p id="cliResultado"></p>
+  <button onclick="enviarWhatsApp()">Enviar a WhatsApp</button>
+</div>
+
+<script>
+const barrios = ["Villa Colombia","El Palmar","Internacional","San Luis","Capri","Alcazares","Centenario","Primera"];
+
+function generarDestinos(){
+  let cantidad = parseInt(document.getElementById('cliCantidad').value);
+  if(!cantidad || cantidad < 1) { alert("Ingrese la cantidad de servicios"); return; }
+  
+  let div = document.getElementById('cliDestinos');
+  div.innerHTML = "";
+  
+  for(let i=0; i<cantidad; i++){
+    let sel = document.createElement('select');
+    sel.id = 'dest'+i;
+    sel.innerHTML = `<option value="">Seleccione destino ${i+1}</option>` + barrios.map(b => `<option>${b}</option>`).join('');
+    div.appendChild(sel);
+    div.appendChild(document.createElement('br'));
+  }
+}
+
+function distancia(o,d){
+  return Math.abs(barrios.indexOf(o)-barrios.indexOf(d));
+}
+
+function calcularTotal(){
+  let origen = document.getElementById('cliOrigen').value;
+  let cantidad = parseInt(document.getElementById('cliCantidad').value);
+  if(!origen || !cantidad){ alert("Complete origen y cantidad"); return; }
+
+  let total = 0;
+  let detalle = "";
+  
+  for(let i=0;i<cantidad;i++){
+    let destino = document.getElementById('dest'+i).value;
+    if(!destino) continue;
+    let valor = 2000 + 1000 * distancia(origen,destino);
+    total += valor;
+    detalle += `Servicio ${i+1} (${origen} → ${destino}): $${valor}<br>`;
+  }
+  
+  document.getElementById('cliResultado').innerHTML = detalle + "<b>Total: $"+total+"</b>";
+}
+
+function enviarWhatsApp(){
+  let nombre = document.getElementById('cliNombre').value;
+  let telefono = document.getElementById('cliTelefono').value;
+  let origen = document.getElementById('cliOrigen').value;
+  let cantidad = parseInt(document.getElementById('cliCantidad').value);
+  if(!nombre || !telefono || !origen || !cantidad){ alert("Complete todos los campos"); return; }
+
+  let mensaje = `🚀 Nuevo pedido GO FAST TULUÁ\nCliente: ${nombre}\nTeléfono: ${telefono}\nOrigen: ${origen}\nCantidad de servicios: ${cantidad}\n`;
+  let total = 0;
+  
+  for(let i=0;i<cantidad;i++){
+    let destino = document.getElementById('dest'+i).value;
+    if(!destino) continue;
+    let valor = 2000 + 1000 * distancia(origen,destino);
+    total += valor;
+    mensaje += `Servicio ${i+1}: Destino ${destino}, Precio: $${valor}\n`;
+  }
+  mensaje += `Total: $${total}`;
+
+  // Número de WhatsApp actualizado
+  let numero = "573177531714"; 
+  window.open(`https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`);
+}
+</script>
+
+</body>
+</html>
+
+
+
+
